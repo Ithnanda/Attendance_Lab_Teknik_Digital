@@ -1,25 +1,111 @@
 import React from 'react';
+import logoLtd from '../assets/LOGO TD.png'; 
 
-export default function LoadingScreen({ message = 'Memuat...' }) {
+export default function LoadingScreen({ message = 'Mohon tunggu...' }) {
+  // Kita kunci di gaya glassmorphism yang bening
+
+  const styles = {
+    overlay: {
+      position: 'fixed',
+      inset: 0,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 9999,
+      // PAKAI BACKGROUND YANG SAMA
+      background: 'url("/background.png") no-repeat center center fixed', 
+      backgroundSize: 'cover',
+      fontFamily: "'Poppins', sans-serif",
+    },
+    // Lapisan putih transparan biar foto background tetep kelihatan
+    bgOverlay: {
+      position: 'absolute',
+      inset: 0,
+      backgroundColor: 'rgba(255, 255, 255, 0.45)', 
+      zIndex: 0,
+    },
+    card: {
+      // EFEK KACA 30%
+      background: 'rgba(255, 255, 255, 0.3)',
+      backdropFilter: 'blur(25px)',
+      WebkitBackdropFilter: 'blur(25px)',
+      border: '1px solid rgba(0, 0, 128, 0.12)',
+      borderRadius: '35px',
+      padding: '40px 30px',
+      width: '100%',
+      maxWidth: '300px',
+      boxShadow: '0 20px 50px rgba(0, 0, 0, 0.05)',
+      position: 'relative',
+      zIndex: 1,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      textAlign: 'center',
+    },
+    logoWrap: {
+      width: '75px',
+      height: '75px',
+      background: '#fff',
+      borderRadius: '22px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: '25px',
+      boxShadow: '0 8px 20px rgba(0,0,0,0.06)',
+    },
+    spinnerRing: {
+      width: '50px',
+      height: '50px',
+      borderRadius: '50%',
+      border: '3px solid rgba(0, 0, 128, 0.1)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: '20px',
+    },
+    spinner: {
+      width: '40px',
+      height: '40px',
+      borderRadius: '50%',
+      border: '3px solid transparent',
+      borderTopColor: '#000080', // NAVY BLUE SEPERTI TOMBOL
+      animation: 'spin 0.8s linear infinite',
+    },
+    message: {
+      fontSize: '20px',
+      fontWeight: '800',
+      color: '#0f172a',
+      marginBottom: '5px',
+    },
+    sub: {
+      fontSize: '13px',
+      color: '#64748b',
+      fontWeight: '500',
+    },
+  };
+
   return (
     <div style={styles.overlay}>
-      <div style={styles.box} className="animate-fade-scale">
-        {/* Logo / icon */}
-        <div style={styles.iconWrap}>
-          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-            <rect width="48" height="48" rx="14" fill="url(#grad)" />
-            <path d="M24 12v6M24 30v6M12 24h6M30 24h6" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"/>
-            <circle cx="24" cy="24" r="5" stroke="#fff" strokeWidth="2.5"/>
-            <defs>
-              <linearGradient id="grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#4f7ef8"/>
-                <stop offset="1" stopColor="#8b5cf6"/>
-              </linearGradient>
-            </defs>
-          </svg>
+      <div style={styles.bgOverlay} />
+      
+      {/* Animasi Spinner */}
+      <style>
+        {`
+          @keyframes spin {
+            to { transform: rotate(360deg); }
+          }
+        `}
+      </style>
+
+      <div style={styles.card} className="animate-fade-scale">
+        <div style={styles.logoWrap}>
+          <img 
+            src={logoLtd} 
+            alt="Logo LTD" 
+            style={{ width: '75%', height: '75%', objectFit: 'contain' }} 
+          />
         </div>
 
-        {/* Spinner */}
         <div style={styles.spinnerRing}>
           <div style={styles.spinner} />
         </div>
@@ -30,54 +116,3 @@ export default function LoadingScreen({ message = 'Memuat...' }) {
     </div>
   );
 }
-
-const styles = {
-  overlay: {
-    position: 'fixed',
-    inset: 0,
-    background: 'linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #0d1b2a 100%)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 9999,
-  },
-  box: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: 20,
-  },
-  iconWrap: {
-    borderRadius: 18,
-    boxShadow: '0 0 40px rgba(79, 126, 248, 0.4)',
-  },
-  spinnerRing: {
-    width: 56,
-    height: 56,
-    borderRadius: '50%',
-    border: '3px solid rgba(79, 126, 248, 0.15)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  spinner: {
-    width: 48,
-    height: 48,
-    borderRadius: '50%',
-    border: '3px solid transparent',
-    borderTopColor: '#4f7ef8',
-    borderRightColor: '#8b5cf6',
-    animation: 'spin 0.8s linear infinite',
-  },
-  message: {
-    fontSize: 18,
-    fontWeight: 700,
-    color: '#f0f0ff',
-    letterSpacing: 0.3,
-  },
-  sub: {
-    fontSize: 13,
-    color: '#606080',
-    fontWeight: 500,
-  },
-};

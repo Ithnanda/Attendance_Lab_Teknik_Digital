@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
 class AttendanceController extends Controller
 {
     private const OPEN_HOUR  = 7;
-    private const CLOSE_HOUR = 17;
+    private const CLOSE_HOUR = 20;
 
     // ----------------------------------------------------------------
     // Status hari ini
@@ -58,9 +58,11 @@ class AttendanceController extends Controller
             ], 422);
         }
 
-        // Validasi & simpan foto
+        // Validasi foto & geolokasi
         $request->validate([
-            'photo' => 'required|string',
+            'photo'     => 'required|string',
+            'latitude'  => 'nullable|numeric',
+            'longitude' => 'nullable|numeric',
         ]);
 
         $photoPath = $this->saveBase64Photo($request->photo, 'check_in', $user->id);
@@ -68,9 +70,11 @@ class AttendanceController extends Controller
         $attendance = Attendance::updateOrCreate(
             ['user_id' => $user->id, 'attendance_date' => $today],
             [
-                'check_in_time'  => $now,
-                'check_in_photo' => $photoPath,
-                'status'         => 'incomplete',
+                'check_in_time'      => $now,
+                'check_in_photo'     => $photoPath,
+                'check_in_latitude'  => $request->latitude,
+                'check_in_longitude' => $request->longitude,
+                'status'             => 'incomplete',
             ]
         );
 
@@ -79,7 +83,7 @@ class AttendanceController extends Controller
             'attendance' => $this->formatAttendance($attendance),
         ], 201);
     }
-
+    
     // ----------------------------------------------------------------
     // Absen Keluar
     // ----------------------------------------------------------------
@@ -101,25 +105,29 @@ class AttendanceController extends Controller
 
         if ($attendance->check_out_time) {
             return response()->json([
-                'message' => 'Anda sudah melakukan absen keluar.',
+                'message' => 'Anda Asudah melakukan absen keluar.',
             ], 422);
         }
 
-        // Validasi & simpan foto
+        // Validasi foto & geolokasi
         $request->validate([
-            'photo' => 'required|string',
+            'photo'     => 'required|string',
+            'latitude'  => 'nullable|numeric',
+            'longitude' => 'nullable|numeric',
         ]);
 
         $photoPath = $this->saveBase64Photo($request->photo, 'check_out', $user->id);
 
-        $checkInTime   = Carbon::parse($attendance->check_in_time);
-        $durationMins  = (int) $checkInTime->diffInMinutes($now);
+        $checkInTime  = Carbon::parse($attendance->check_in_time);
+        $durationMins = (int) $checkInTime->diffInMinutes($now);
 
         $attendance->update([
-            'check_out_time'   => $now,
-            'check_out_photo'  => $photoPath,
-            'duration_minutes' => $durationMins,
-            'status'           => 'present',
+            'check_out_time'      => $now,
+            'check_out_photo'     => $photoPath,
+            'check_out_latitude'  => $request->latitude,
+            'check_out_longitude' => $request->longitude,
+            'duration_minutes'    => $durationMins,
+            'status'              => 'present',
         ]);
 
         return response()->json([
@@ -177,13 +185,17 @@ class AttendanceController extends Controller
             'check_in_photo_url' => $a->check_in_photo
                 ? Storage::disk('public')->url($a->check_in_photo)
                 : null,
-            'check_out_time'      => $a->check_out_time?->toDateTimeString(),
+            'check_in_latitude'  => $a->check_in_latitude,
+            'check_in_longitude' => $a->check_in_longitude,
+            'check_out_time'     => $a->check_out_time?->toDateTimeString(),
             'check_out_photo_url' => $a->check_out_photo
                 ? Storage::disk('public')->url($a->check_out_photo)
                 : null,
-            'duration_minutes'   => $a->duration_minutes,
-            'formatted_duration' => $a->formatted_duration,
-            'status'             => $a->status,
+            'check_out_latitude'  => $a->check_out_latitude,
+            'check_out_longitude' => $a->check_out_longitude,
+            'duration_minutes'    => $a->duration_minutes,
+            'formatted_duration'  => $a->formatted_duration,
+            'status'              => $a->status,
         ];
     }
 }
