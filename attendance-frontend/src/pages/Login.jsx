@@ -1,13 +1,25 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
+import logoLtd from '../assets/LOGO TD.png'; 
 
 export default function Login() {
-  const { login }         = useAuth();
-  const navigate          = useNavigate();
-  const [form, setForm]   = useState({ email: '', password: '' });
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  
+  // State dikembalikan ke email
+  const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false); 
+
+  const theme = {
+    card: isDarkMode ? 'rgba(5, 5, 20, 0.35)' : 'rgba(255, 255, 255, 0.3)',
+    border: isDarkMode ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.45)',
+    text: isDarkMode ? '#f1f5f9' : '#0f172a',
+    subText: isDarkMode ? '#94a3b8' : '#4b5563',
+    btn: '#000080', 
+  };
 
   const handleChange = (e) =>
     setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
@@ -17,238 +29,86 @@ export default function Login() {
     setLoading(true);
     setError('');
     try {
+      // Mengirim email dan password ke fungsi login
       await login(form.email, form.password);
       navigate('/');
     } catch (err) {
-      const msgs = err.response?.data?.errors;
-      if (msgs) {
-        setError(Object.values(msgs).flat().join(' '));
-      } else {
-        setError(err.response?.data?.message || 'Login gagal. Periksa email dan password Anda.');
-      }
+      setError(err.response?.data?.message || 'Login gagal. Periksa Email dan Password.');
     } finally {
       setLoading(false);
     }
   };
 
+  const styles = {
+    page: {
+      minHeight: '100vh', width: '100vw', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      padding: '20px', position: 'relative', overflow: 'hidden',
+      background: 'url("/background.png") no-repeat center center fixed', 
+      backgroundSize: 'cover', fontFamily: "'Poppins', sans-serif", transition: 'all 0.5s ease',
+    },
+    overlay: {
+        position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
+        backgroundColor: isDarkMode ? 'rgba(0, 0, 0, 0.6)' : 'rgba(255, 255, 255, 0.45)', 
+        zIndex: 0,
+    },
+    card: {
+      background: theme.card, backdropFilter: 'blur(25px)', WebkitBackdropFilter: 'blur(25px)',
+      border: `1px solid ${theme.border}`, borderRadius: '45px', padding: '55px 45px',
+      width: '100%', maxWidth: '420px', boxShadow: '0 20px 50px rgba(0, 0, 0, 0.05)',
+      position: 'relative', zIndex: 1, textAlign: 'center',
+    },
+    logoWrap: {
+      width: '80px', height: '80px', background: '#fff', borderRadius: '24px',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      margin: '0 auto 25px', boxShadow: '0 8px 20px rgba(0,0,0,0.06)',
+    },
+    title: { fontSize: '32px', fontWeight: '900', color: theme.text, marginBottom: '8px', letterSpacing: '-1px' },
+    subtitle: { fontSize: '14px', color: theme.subText, marginBottom: '45px', fontWeight: '500' },
+    form: { display: 'flex', flexDirection: 'column', gap: '20px' },
+    inputWrap: {
+      display: 'flex', alignItems: 'center', background: isDarkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)',
+      border: `1px solid ${theme.border}`, borderRadius: '18px', padding: '0 18px',
+    },
+    input: { flex: 1, background: 'transparent', border: 'none', outline: 'none', color: theme.text, fontSize: '15px', padding: '16px 0' },
+    btn: {
+      width: '100%', background: theme.btn, color: '#fff', border: 'none', borderRadius: '18px',
+      padding: '18px', fontSize: '16px', fontWeight: '800', cursor: 'pointer', marginTop: '10px',
+      boxShadow: '0 10px 25px rgba(0,0,128,0.25)', transition: '0.3s',
+    },
+    toggle: {
+      position: 'absolute', top: '30px', right: '30px', padding: '12px 24px',
+      borderRadius: '50px', background: theme.card, color: theme.text,
+      border: `1px solid ${theme.border}`, cursor: 'pointer', zIndex: 10, fontWeight: '600',
+    }
+  };
+
   return (
     <div style={styles.page}>
-      {/* Background orbs */}
-      <div style={styles.orb1} />
-      <div style={styles.orb2} />
-
-      <div style={styles.card} className="animate-fade-scale">
-        {/* Logo */}
-        <div style={styles.logoWrap}>
-          <div style={styles.logoIcon}>
-            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-              <path d="M16 4v8M16 20v8M4 16h8M20 16h8" stroke="#fff" strokeWidth="2" strokeLinecap="round"/>
-              <circle cx="16" cy="16" r="4" stroke="#fff" strokeWidth="2"/>
-            </svg>
-          </div>
-        </div>
-
+      <div style={styles.overlay} />
+      <button style={styles.toggle} onClick={() => setIsDarkMode(!isDarkMode)}>
+        {isDarkMode ? '☀️ Mode Terang' : '🌙 Mode Gelap'}
+      </button>
+      <div style={styles.card}>
+        <div style={styles.logoWrap}><img src={logoLtd} alt="Logo" style={{ width: '70%', height: '70%', objectFit: 'contain' }} /></div>
         <h1 style={styles.title}>Selamat Datang</h1>
-        <p style={styles.subtitle}>Sistem Absensi Asisten Lab</p>
-
-        {error && (
-          <div style={styles.errorBox} className="animate-fade-in">
-            <span style={styles.errorIcon}>⚠️</span>
-            <span>{error}</span>
-          </div>
-        )}
-
+        <p style={styles.subtitle}>Sistem Absensi Asisten Laboratorium Teknik Digital</p>
+        {error && <div style={{ color: '#fca5a5', fontSize: '13px', marginBottom: '20px' }}>⚠️ {error}</div>}
         <form onSubmit={handleSubmit} style={styles.form}>
-          <div style={styles.fieldGroup}>
-            <label style={styles.label}>Email</label>
-            <div style={styles.inputWrap}>
-              <span style={styles.inputIcon}>📧</span>
-              <input
-                id="login-email"
-                name="email"
-                type="email"
-                placeholder="nama@email.com"
-                value={form.email}
-                onChange={handleChange}
-                style={styles.input}
-                required
-                autoComplete="email"
-              />
-            </div>
+          <div style={styles.inputWrap}>
+            <span style={{marginRight: '12px'}}>📧</span>
+            {/* name di input disamakan dengan key di state */}
+            <input name="email" type="email" placeholder="Email" value={form.email} onChange={handleChange} style={styles.input} required />
           </div>
-
-          <div style={styles.fieldGroup}>
-            <label style={styles.label}>Password</label>
-            <div style={styles.inputWrap}>
-              <span style={styles.inputIcon}>🔒</span>
-              <input
-                id="login-password"
-                name="password"
-                type="password"
-                placeholder="••••••••"
-                value={form.password}
-                onChange={handleChange}
-                style={styles.input}
-                required
-                autoComplete="current-password"
-              />
-            </div>
+          <div style={styles.inputWrap}>
+            <span style={{marginRight: '12px'}}>🔒</span>
+            <input name="password" type="password" placeholder="Password" value={form.password} onChange={handleChange} style={styles.input} required />
           </div>
-
-          <button
-            id="login-submit"
-            type="submit"
-            disabled={loading}
-            style={{ ...styles.btn, opacity: loading ? 0.7 : 1 }}
-          >
-            {loading ? (
-              <span style={styles.btnLoading}>
-                <span style={styles.btnSpinner} />
-                Masuk...
-              </span>
-            ) : (
-              'Masuk →'
-            )}
-          </button>
+          <button type="submit" disabled={loading} style={styles.btn}>{loading ? 'Processing...' : 'Masuk →'}</button>
         </form>
-
-        <p style={styles.footer}>
-          Belum punya akun?{' '}
-          <Link to="/register" style={styles.link}>Daftar sekarang</Link>
+        <p style={{ marginTop: '35px', fontSize: '14px', color: theme.subText }}>
+          Belum punya akun? <Link to="/register" style={{ color: '#000080', fontWeight: '800', textDecoration: 'none' }}>Daftar sekarang</Link>
         </p>
       </div>
     </div>
   );
 }
-
-const styles = {
-  page: {
-    minHeight: '100vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '20px',
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  orb1: {
-    position: 'fixed',
-    top: '-20vh',
-    left: '-20vw',
-    width: '70vw',
-    height: '70vw',
-    borderRadius: '50%',
-    background: 'radial-gradient(circle, rgba(79,126,248,0.12) 0%, transparent 70%)',
-    pointerEvents: 'none',
-  },
-  orb2: {
-    position: 'fixed',
-    bottom: '-20vh',
-    right: '-20vw',
-    width: '70vw',
-    height: '70vw',
-    borderRadius: '50%',
-    background: 'radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%)',
-    pointerEvents: 'none',
-  },
-  card: {
-    background: 'rgba(255,255,255,0.04)',
-    backdropFilter: 'blur(24px)',
-    WebkitBackdropFilter: 'blur(24px)',
-    border: '1px solid rgba(255,255,255,0.09)',
-    borderRadius: 28,
-    padding: '44px 40px',
-    width: '100%',
-    maxWidth: 420,
-    boxShadow: '0 24px 64px rgba(0,0,0,0.5)',
-    position: 'relative',
-    zIndex: 1,
-  },
-  logoWrap: { display: 'flex', justifyContent: 'center', marginBottom: 24 },
-  logoIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 18,
-    background: 'linear-gradient(135deg, #4f7ef8, #8b5cf6)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: '0 8px 32px rgba(79,126,248,0.35)',
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 800,
-    textAlign: 'center',
-    color: '#f0f0ff',
-    marginBottom: 6,
-  },
-  subtitle: {
-    fontSize: 14,
-    textAlign: 'center',
-    color: '#606080',
-    marginBottom: 32,
-    fontWeight: 500,
-  },
-  errorBox: {
-    background: 'rgba(239,68,68,0.12)',
-    border: '1px solid rgba(239,68,68,0.3)',
-    borderRadius: 10,
-    padding: '12px 16px',
-    marginBottom: 20,
-    fontSize: 13,
-    color: '#fca5a5',
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: 8,
-  },
-  errorIcon: { flexShrink: 0 },
-  form: { display: 'flex', flexDirection: 'column', gap: 18 },
-  fieldGroup: { display: 'flex', flexDirection: 'column', gap: 6 },
-  label: { fontSize: 13, fontWeight: 600, color: '#a0a0c0', letterSpacing: 0.3 },
-  inputWrap: {
-    display: 'flex',
-    alignItems: 'center',
-    background: 'rgba(255,255,255,0.06)',
-    border: '1px solid rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    padding: '0 14px',
-    transition: 'border-color 0.2s',
-  },
-  inputIcon: { fontSize: 16, marginRight: 10, opacity: 0.6, flexShrink: 0 },
-  input: {
-    flex: 1,
-    background: 'transparent',
-    border: 'none',
-    outline: 'none',
-    color: '#f0f0ff',
-    fontSize: 15,
-    padding: '13px 0',
-    fontFamily: 'inherit',
-  },
-  btn: {
-    width: '100%',
-    background: 'linear-gradient(135deg, #4f7ef8, #8b5cf6)',
-    color: '#fff',
-    border: 'none',
-    borderRadius: 12,
-    padding: '14px',
-    fontSize: 16,
-    fontWeight: 700,
-    marginTop: 6,
-    transition: 'all 0.2s',
-    boxShadow: '0 4px 20px rgba(79,126,248,0.35)',
-    letterSpacing: 0.3,
-  },
-  btnLoading: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  btnSpinner: {
-    width: 18,
-    height: 18,
-    borderRadius: '50%',
-    border: '2px solid rgba(255,255,255,0.3)',
-    borderTopColor: '#fff',
-    animation: 'spin 0.7s linear infinite',
-    display: 'inline-block',
-  },
-  footer: { marginTop: 24, textAlign: 'center', fontSize: 14, color: '#606080' },
-  link: { color: '#4f7ef8', fontWeight: 600 },
-};
